@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: basepower-db
+    environment:
+      POSTGRES_USER: ayub
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: basepower
+    ports:
+      - "5432:5432"
+    volumes:
+      - basepower_data:/var/lib/postgresql/data
+
+volumes:
+  basepower_data:
