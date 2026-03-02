@@ -11,7 +11,8 @@ export default function Hero() {
       id="context"
       style={{
         background: "var(--bg-base)",
-        padding: "6rem 0",
+        paddingTop: "7rem",
+        paddingBottom: "5rem",
       }}
     >
       <div
@@ -36,7 +37,7 @@ export default function Hero() {
           style={{
             color: "var(--text-primary)",
             fontFamily: "var(--font-space-grotesk), system-ui, sans-serif",
-            fontSize: "clamp(2rem, 4vw, 3rem)",
+            fontSize: "clamp(2.5rem, 5vw, 3.8rem)",
             fontWeight: 700,
             letterSpacing: "-0.03em",
             lineHeight: 1.1,
@@ -51,7 +52,7 @@ export default function Hero() {
         <p
           style={{
             color: "var(--text-secondary)",
-            fontSize: "1.1rem",
+            fontSize: "1.15rem",
             lineHeight: 1.6,
             maxWidth: "600px",
             margin: "0 0 3rem 0",
@@ -67,7 +68,8 @@ export default function Hero() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(4, 1fr)",
-            gap: "1rem",
+            gap: "1.25rem",
+            marginTop: "3rem",
           }}
           className="metric-grid"
         >
@@ -77,15 +79,15 @@ export default function Hero() {
               style={{
                 background: "var(--bg-card)",
                 border: "1px solid var(--border)",
-                borderTop: "2px solid var(--accent)",
+                borderTop: "3px solid var(--accent)",
                 borderRadius: "8px",
-                padding: "1rem 1.25rem",
+                padding: "1.5rem 1.75rem",
               }}
             >
               <div
                 style={{
                   color: "var(--text-primary)",
-                  fontSize: "1.6rem",
+                  fontSize: "2rem",
                   fontWeight: 700,
                   letterSpacing: "-0.03em",
                   lineHeight: 1.1,
@@ -102,6 +104,7 @@ export default function Hero() {
                   fontSize: "0.7rem",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
+                  marginTop: "0.4rem",
                   fontFamily:
                     "var(--font-space-grotesk), system-ui, sans-serif",
                 }}

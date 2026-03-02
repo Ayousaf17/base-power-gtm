@@ -1,357 +1,7 @@
 // SwimlaneDiagram.tsx
-// Exports a single component that renders either the "Current State" or
-// "Target State" swimlane diagram depending on the `mode` prop.
-
-const FUNNEL_STAGES = [
-  "Website Visit",
-  "Address Qual",
-  "Photo Submission",
-  "Engineering Review",
-  "Plan Selection",
-  "Agreement Signed",
-  "Permitting",
-  "Installation",
-  "Member Onboarded",
-];
-
-// ─── Current-state lane data ──────────────────────────────────────────────────
-
-const CURRENT_SALES = [
-  { label: "Qualify leads", broken: true },
-  { label: "Manual address check", broken: true },
-  { label: "Collect photos manually", broken: true },
-  { label: "—", empty: true },
-  { label: "Present plan options", broken: false },
-  { label: "Collect signature", broken: false },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-];
-
-const CURRENT_ENG = [
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "Review site & design", broken: true },
-  { label: "Generate plan", broken: true },
-  { label: "—", empty: true },
-  { label: "Pull permits", broken: true },
-  { label: "Schedule & install", broken: false },
-  { label: "—", empty: true },
-];
-
-const CURRENT_MX = [
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "Member waits", broken: true },
-  { label: "No notice", broken: true },
-  { label: "Manual welcome", broken: true },
-];
-
-// ─── Target-state lane data ───────────────────────────────────────────────────
-
-const TARGET_SALES = [
-  { label: "Qualify leads" },
-  { label: "Auto address check" },
-  { label: "Photo upload portal" },
-  { label: "—", empty: true },
-  { label: "Present plan options" },
-  { label: "Collect signature" },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-];
-
-const TARGET_ENG = [
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "Review site & design" },
-  { label: "Generate plan" },
-  { label: "—", empty: true },
-  { label: "Pull permits" },
-  { label: "Schedule & install" },
-  { label: "—", empty: true },
-];
-
-const TARGET_MX = [
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "—", empty: true },
-  { label: "Member waits" },
-  { label: "Auto-notified 48h before" },
-  { label: "Auto onboarding triggered" },
-];
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-type BoxItem = {
-  label: string;
-  broken?: boolean;
-  empty?: boolean;
-};
-
-function LaneBox({
-  item,
-  target = false,
-}: {
-  item: BoxItem;
-  target?: boolean;
-}) {
-  if (item.empty) {
-    return (
-      <div
-        style={{
-          minWidth: 100,
-          height: "2.4rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "var(--text-muted)",
-          fontSize: "0.75rem",
-          flexShrink: 0,
-        }}
-      >
-        —
-      </div>
-    );
-  }
-
-  const extraClass = target
-    ? "swimlane-box swimlane-box-target"
-    : item.broken
-    ? "swimlane-box swimlane-box-broken"
-    : "swimlane-box";
-
-  return (
-    <div
-      className={extraClass}
-      style={{
-        flexShrink: 0,
-        color: target
-          ? "var(--text-primary)"
-          : item.broken
-          ? "#ff8a8a"
-          : "var(--text-secondary)",
-        lineHeight: 1.35,
-      }}
-    >
-      {item.label}
-    </div>
-  );
-}
-
-function Arrow() {
-  return (
-    <span
-      style={{
-        color: "var(--text-muted)",
-        fontSize: "0.7rem",
-        alignSelf: "center",
-        flexShrink: 0,
-        margin: "0 0.1rem",
-      }}
-    >
-      →
-    </span>
-  );
-}
-
-function LaneRow({
-  label,
-  items,
-  target = false,
-}: {
-  label: string;
-  items: BoxItem[];
-  target?: boolean;
-}) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: "0",
-        borderBottom: "1px solid var(--border)",
-        padding: "0.75rem 0",
-      }}
-    >
-      {/* Lane label */}
-      <div
-        style={{
-          width: 120,
-          minWidth: 120,
-          paddingRight: "1rem",
-          paddingTop: "0.55rem",
-          color: "var(--text-secondary)",
-          fontSize: "0.65rem",
-          textTransform: "uppercase",
-          letterSpacing: "0.1em",
-          lineHeight: 1.4,
-          flexShrink: 0,
-        }}
-      >
-        {label}
-      </div>
-
-      {/* Boxes with arrows */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "0.25rem",
-          flex: 1,
-          minWidth: 0,
-        }}
-      >
-        {items.map((item, i) => (
-          <div
-            key={i}
-            style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}
-          >
-            {i > 0 && <Arrow />}
-            <LaneBox item={item} target={target} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function GapMarker({ text }: { text: string }) {
-  return (
-    <div
-      className="gap-marker"
-      style={{
-        marginLeft: 120,
-        marginTop: "0.35rem",
-        marginBottom: "0.35rem",
-      }}
-    >
-      {text}
-    </div>
-  );
-}
-
-function TargetConnector({ text }: { text: string }) {
-  return (
-    <div
-      style={{
-        marginLeft: 120,
-        marginTop: "0.35rem",
-        marginBottom: "0.35rem",
-        borderLeft: "3px solid rgba(0, 194, 255, 0.45)",
-        paddingLeft: "0.75rem",
-        fontSize: "0.7rem",
-        color: "var(--accent)",
-        letterSpacing: "0.02em",
-      }}
-    >
-      {text}
-    </div>
-  );
-}
-
-function FunnelHeader() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        paddingBottom: "0.75rem",
-        borderBottom: "1px solid var(--border-strong)",
-        marginBottom: "0.25rem",
-      }}
-    >
-      {/* Spacer matching lane label width */}
-      <div style={{ width: 120, minWidth: 120, flexShrink: 0 }} />
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "0.25rem",
-          flex: 1,
-          minWidth: 0,
-        }}
-      >
-        {FUNNEL_STAGES.map((stage, i) => (
-          <div
-            key={stage}
-            style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}
-          >
-            {i > 0 && (
-              <span
-                style={{
-                  color: "var(--text-muted)",
-                  fontSize: "0.65rem",
-                  flexShrink: 0,
-                }}
-              >
-                →
-              </span>
-            )}
-            <div
-              style={{
-                background: "rgba(0,194,255,0.06)",
-                border: "1px solid rgba(0,194,255,0.18)",
-                borderRadius: 4,
-                padding: "0.3rem 0.55rem",
-                fontSize: "0.65rem",
-                color: "var(--text-secondary)",
-                letterSpacing: "0.03em",
-                textAlign: "center",
-                minWidth: 90,
-                flexShrink: 0,
-                lineHeight: 1.3,
-              }}
-            >
-              {stage}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CapacityRibbon() {
-  return (
-    <div
-      style={{
-        background: "rgba(0,194,255,0.06)",
-        border: "1px solid rgba(0,194,255,0.3)",
-        borderRadius: 6,
-        padding: "0.6rem 1rem",
-        marginBottom: "1.5rem",
-        fontSize: "0.75rem",
-        color: "var(--text-secondary)",
-        display: "flex",
-        alignItems: "center",
-        gap: "0.5rem",
-      }}
-    >
-      <span style={{ fontSize: "0.85rem" }}>📊</span>
-      <span>
-        <span style={{ color: "var(--accent)", fontWeight: 600 }}>
-          Capacity Planning View:
-        </span>{" "}
-        Install slots available by metro, by week — visible to Sales before
-        committing
-      </span>
-    </div>
-  );
-}
-
-// ─── Main export ──────────────────────────────────────────────────────────────
+// Renders either the "Current State" or "Target State" swimlane diagram.
+// Uses a CSS grid layout: 1 label column + 5 milestone columns, 4 rows (header + 3 team lanes).
+// Gap/connector rows span all 5 milestone columns between team lanes.
 
 export default function SwimlaneDiagram({
   mode,
@@ -360,12 +10,150 @@ export default function SwimlaneDiagram({
 }) {
   const isCurrent = mode === "current";
 
+  // ─── Shared cell dimensions ──────────────────────────────────────────────────
+
+  const ACTIVE_HEIGHT = 60;
+  const EMPTY_HEIGHT = 68;
+  const LABEL_WIDTH = 140;
+
+  // ─── Active cell styles ───────────────────────────────────────────────────────
+
+  const activeCell: React.CSSProperties = isCurrent
+    ? {
+        background: "var(--bg-card)",
+        border: "1px solid var(--border)",
+        borderRadius: 6,
+        margin: 4,
+        padding: "0.5rem 0.75rem",
+        fontSize: "0.8rem",
+        color: "var(--text-primary)",
+        fontWeight: 500,
+        height: ACTIVE_HEIGHT,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        lineHeight: 1.35,
+      }
+    : {
+        background: "rgba(0,194,255,0.08)",
+        border: "1px solid rgba(0,194,255,0.3)",
+        borderRadius: 6,
+        margin: 4,
+        padding: "0.5rem 0.75rem",
+        fontSize: "0.8rem",
+        color: "var(--accent)",
+        fontWeight: 500,
+        height: ACTIVE_HEIGHT,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        lineHeight: 1.35,
+      };
+
+  const emptyCell: React.CSSProperties = {
+    height: EMPTY_HEIGHT,
+    margin: 4,
+  };
+
+  // ─── Lane label cell style ────────────────────────────────────────────────────
+
+  const laneLabel: React.CSSProperties = {
+    width: LABEL_WIDTH,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    paddingRight: "1rem",
+    fontSize: "0.7rem",
+    color: "var(--text-secondary)",
+    textTransform: "uppercase",
+    letterSpacing: "0.12em",
+    fontWeight: 700,
+  };
+
+  // ─── Milestone header cell style ──────────────────────────────────────────────
+
+  const milestoneHeader: React.CSSProperties = {
+    fontSize: "0.65rem",
+    color: "var(--text-muted)",
+    textTransform: "uppercase",
+    letterSpacing: "0.12em",
+    textAlign: "center",
+    paddingBottom: "0.5rem",
+    borderBottom: "1px solid var(--border)",
+  };
+
+  // ─── Grid container ───────────────────────────────────────────────────────────
+
+  const gridStyle: React.CSSProperties = {
+    display: "grid",
+    gridTemplateColumns: `${LABEL_WIDTH}px repeat(5, 1fr)`,
+    alignItems: "stretch",
+  };
+
+  // ─── Gap marker (current) / Connector (target) ────────────────────────────────
+
+  const GapMarker = ({ text }: { text: string }) => (
+    <>
+      {/* Empty label column cell to keep alignment */}
+      <div style={{ height: 36 }} />
+      {/* Spanning marker across all 5 milestone columns */}
+      <div
+        style={{
+          gridColumn: "2 / 7",
+          background: "rgba(255,68,68,0.08)",
+          border: "1px dashed rgba(255,68,68,0.4)",
+          borderRadius: 4,
+          padding: "0.5rem 1rem",
+          margin: "2px 4px",
+          fontSize: "0.75rem",
+          color: "#ff8080",
+          display: "flex",
+          alignItems: "center",
+          gap: "0.5rem",
+          lineHeight: 1.4,
+        }}
+      >
+        {text}
+      </div>
+    </>
+  );
+
+  const Connector = ({ text }: { text: string }) => (
+    <>
+      <div style={{ height: 36 }} />
+      <div
+        style={{
+          gridColumn: "2 / 7",
+          background: "rgba(0,194,255,0.06)",
+          borderLeft: "3px solid var(--accent)",
+          padding: "0.4rem 1rem",
+          margin: "2px 4px",
+          fontSize: "0.75rem",
+          color: "var(--accent)",
+          display: "flex",
+          alignItems: "center",
+          gap: "0.5rem",
+          lineHeight: 1.4,
+        }}
+      >
+        {text}
+      </div>
+    </>
+  );
+
+  // ─── Render ───────────────────────────────────────────────────────────────────
+
   return (
     <section
       id={isCurrent ? "current-state" : "target-state"}
       style={{
-        background: "var(--bg-base)",
-        padding: "5rem 0",
+        background: isCurrent
+          ? "rgba(255,68,68,0.02)"
+          : "rgba(0,194,255,0.02)",
+        paddingTop: "5rem",
+        paddingBottom: "5rem",
       }}
     >
       <div
@@ -375,121 +163,183 @@ export default function SwimlaneDiagram({
           padding: "0 1.5rem",
         }}
       >
-        {/* Header */}
-        <p
-          className="section-label"
-          style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
-        >
+        {/* Section label */}
+        <p className="section-label">
           {isCurrent ? "WHERE WE ARE TODAY" : "WHERE WE NEED TO BE"}
         </p>
+
+        {/* H2 */}
         <h2
           style={{
             color: "var(--text-primary)",
-            fontSize: "1.6rem",
+            fontSize: "2rem",
             fontWeight: 700,
-            letterSpacing: "-0.02em",
-            margin: "0 0 2rem 0",
-            fontFamily: "var(--font-space-grotesk), system-ui, sans-serif",
+            margin: "0 0 0.5rem 0",
           }}
         >
           {isCurrent ? "The Broken System" : "The Connected System"}
         </h2>
 
-        {/* Capacity ribbon — target only */}
-        {!isCurrent && <CapacityRibbon />}
-
-        {/* Diagram container */}
-        <div
+        {/* Subtitle */}
+        <p
           style={{
-            background: "var(--bg-card)",
-            border: "1px solid var(--border)",
-            borderRadius: 8,
-            padding: "1.25rem 1.5rem",
-            overflowX: "auto",
+            color: "var(--text-secondary)",
+            fontSize: "0.9rem",
+            marginBottom: "2rem",
+            marginTop: 0,
           }}
         >
-          {/* Funnel stage headers */}
-          <FunnelHeader />
+          {isCurrent
+            ? "Three teams. Three systems. Three sources of truth. Data dies at every handoff."
+            : "One pipeline. Every handoff automated. Sales sees capacity before committing."}
+        </p>
 
-          {/* Row 1: Sales */}
-          <LaneRow
-            label="Sales"
-            items={isCurrent ? CURRENT_SALES : TARGET_SALES}
-            target={!isCurrent}
-          />
+        {/* Capacity ribbon — target only */}
+        {!isCurrent && (
+          <div
+            style={{
+              background: "rgba(0,194,255,0.08)",
+              border: "1px solid var(--border-strong)",
+              borderRadius: 6,
+              padding: "0.6rem 1rem",
+              marginBottom: "1rem",
+              fontSize: "0.8rem",
+              color: "var(--accent)",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
+          >
+            📊{"  "}Capacity Planning View — install slots available by metro,
+            by week, visible to Sales before committing
+          </div>
+        )}
 
-          {/* Gap / connector between Sales → Engineering */}
-          {isCurrent ? (
-            <GapMarker text="Manual re-entry. Qualification data re-entered or lost." />
-          ) : (
-            <TargetConnector text="⚡ Auto-transfer to Engineering on signature" />
+        {/* Grid diagram */}
+        <div style={gridStyle}>
+          {/* ── Row 1: Milestone headers ── */}
+
+          {/* Empty corner above lane labels */}
+          <div />
+
+          {/* 5 milestone column headers */}
+          {["Lead In", "Site Qual", "Agreement", "Install", "Member Live"].map(
+            (m) => (
+              <div key={m} style={milestoneHeader}>
+                {m}
+              </div>
+            )
           )}
 
-          {/* Row 2: Engineering / Deployments */}
-          <LaneRow
-            label="Engineering / Deployments"
-            items={isCurrent ? CURRENT_ENG : TARGET_ENG}
-            target={!isCurrent}
-          />
+          {/* ── Row 2: Sales lane ── */}
 
-          {/* Gap / connector between Engineering → Member Experience */}
+          <div style={laneLabel}>Sales</div>
+
+          {/* Lead In — active */}
+          <div style={activeCell}>Lead In</div>
+
+          {/* Site Qual — active */}
+          <div style={activeCell}>Site Qual</div>
+
+          {/* Agreement — active */}
+          <div style={activeCell}>Agreement</div>
+
+          {/* Install — empty */}
+          <div style={emptyCell} />
+
+          {/* Member Live — empty */}
+          <div style={emptyCell} />
+
+          {/* ── Gap / Connector row 1 (Sales → Eng) ── */}
+
           {isCurrent ? (
-            <GapMarker text="Signed agreement → install: unclear owner. Days of delay." />
+            <GapMarker text="✗  Manual re-entry — qualification data re-entered or lost between Sales and Engineering" />
           ) : (
-            <TargetConnector text="⚡ Install trigger → member notification → onboarding flow" />
+            <Connector text="⚡  Auto-transfer to Engineering on signature — no manual re-entry" />
           )}
 
-          {/* Row 3: Member Experience */}
-          <LaneRow
-            label="Member Experience"
-            items={isCurrent ? CURRENT_MX : TARGET_MX}
-            target={!isCurrent}
-          />
+          {/* ── Row 3: Engineering / Ops lane ── */}
+
+          <div style={laneLabel}>Eng / Ops</div>
+
+          {/* Lead In — empty */}
+          <div style={emptyCell} />
+
+          {/* Site Qual — active */}
+          <div style={activeCell}>Site Qual</div>
+
+          {/* Agreement — active */}
+          <div style={activeCell}>Agreement</div>
+
+          {/* Install — active */}
+          <div style={activeCell}>Install</div>
+
+          {/* Member Live — empty */}
+          <div style={emptyCell} />
+
+          {/* ── Gap / Connector row 2 (Eng → Member) ── */}
+
+          {isCurrent ? (
+            <GapMarker text="✗  Unclear handoff owner — days of delay between signed agreement and scheduled install" />
+          ) : (
+            <Connector text="⚡  Install confirmed → member notified 48h before → onboarding triggered automatically" />
+          )}
+
+          {/* ── Row 4: Member Experience lane ── */}
+
+          <div style={laneLabel}>Member</div>
+
+          {/* Lead In — empty */}
+          <div style={emptyCell} />
+
+          {/* Site Qual — empty */}
+          <div style={emptyCell} />
+
+          {/* Agreement — empty */}
+          <div style={emptyCell} />
+
+          {/* Install — active */}
+          <div style={activeCell}>
+            {isCurrent ? "No Notice" : "Notified 48h Before"}
+          </div>
+
+          {/* Member Live — active */}
+          <div style={activeCell}>
+            {isCurrent ? "Manual Welcome" : "Auto Onboarding"}
+          </div>
         </div>
 
         {/* Bottom callout */}
         {isCurrent ? (
           <div
             style={{
-              marginTop: "1.25rem",
-              background: "var(--red-dim)",
-              border: "1px dashed rgba(255,68,68,0.4)",
-              borderRadius: 6,
-              padding: "0.75rem 1rem",
-              fontSize: "0.8rem",
-              color: "#ff8a8a",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
+              marginTop: "1.5rem",
+              background: "rgba(255,68,68,0.06)",
+              border: "1px solid rgba(255,68,68,0.25)",
+              borderRadius: 8,
+              padding: "1rem 1.25rem",
+              fontSize: "0.85rem",
+              color: "#ff8080",
             }}
           >
-            <span style={{ fontSize: "1rem" }}>⚠</span>
-            <span>
-              <strong>No capacity view.</strong> Sales doesn&apos;t know how
-              many installs Deployments can absorb next week.
-            </span>
+            ⚠{"  "}No capacity view. Sales doesn&apos;t know how many installs
+            Deployments can absorb this week. Pipeline can oversell into a
+            bottleneck.
           </div>
         ) : (
           <div
             style={{
-              marginTop: "1.25rem",
-              background: "var(--accent-dim)",
-              border: "1px solid rgba(0,194,255,0.3)",
-              borderRadius: 6,
-              padding: "0.75rem 1rem",
-              fontSize: "0.8rem",
-              color: "var(--text-primary)",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
+              marginTop: "1.5rem",
+              background: "var(--accent-dim2)",
+              border: "1px solid var(--border-strong)",
+              borderRadius: 8,
+              padding: "1rem 1.25rem",
+              fontSize: "0.85rem",
+              color: "var(--accent)",
             }}
           >
-            <span style={{ fontSize: "1rem", color: "var(--accent)" }}>✦</span>
-            <span>
-              <strong style={{ color: "var(--accent)" }}>One pipeline.</strong>{" "}
-              Sales, Engineering, and Deployments working from a single source
-              of truth.
-            </span>
+            ✦{"  "}Pipeline ↔ Capacity connected. Sales, Engineering, and
+            Deployments work from one system.
           </div>
         )}
       </div>

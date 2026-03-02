@@ -29,7 +29,7 @@ const mathChain = [
 
 export default function BusinessContext() {
   return (
-    <section style={{ paddingBottom: "5rem" }}>
+    <section style={{ paddingTop: "5rem", paddingBottom: "5rem" }}>
       <div
         style={{
           maxWidth: "72rem",
@@ -42,7 +42,7 @@ export default function BusinessContext() {
           style={{
             background: "var(--bg-card)",
             border: "1px solid var(--border)",
-            borderRadius: "12px",
+            borderRadius: "16px",
             padding: "2rem",
           }}
         >
@@ -84,7 +84,15 @@ export default function BusinessContext() {
           </div>
 
           {/* Two-column grid */}
-          <div className="biz-context-grid">
+          <div
+            className="biz-context-grid"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr auto 1fr",
+              alignItems: "start",
+              gap: "0",
+            }}
+          >
             {/* Left column: Revenue Per Member */}
             <div style={{ paddingRight: "2rem" }}>
               <p
@@ -163,7 +171,7 @@ export default function BusinessContext() {
               <div style={{ marginBottom: "0.5rem" }}>
                 <span
                   className="metric-num"
-                  style={{ color: "var(--text-primary)" }}
+                  style={{ color: "var(--text-primary)", fontSize: "2.5rem" }}
                 >
                   $115/mo
                 </span>
@@ -293,11 +301,6 @@ export default function BusinessContext() {
 
       {/* Responsive styles */}
       <style>{`
-        .biz-context-grid {
-          display: grid;
-          grid-template-columns: 1fr auto 1fr;
-          align-items: start;
-        }
         @media (max-width: 768px) {
           .biz-context-grid {
             grid-template-columns: 1fr !important;
