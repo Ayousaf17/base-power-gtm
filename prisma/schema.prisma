@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Lead {
+  id        String   @id @default(uuid())
+  metro     String   // austin, dallas, houston
+  channel   String   // referral, lennar, door_to_door, paid, organic
+  stage     String   // website_visit, address_qual, photo_submission, engineering_review, plan_selection, agreement_signed, permitting, installation, onboarded
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([metro])
+  @@index([stage])
+  @@index([channel])
+  @@map("leads")
+}
+
+model Install {
+  id            String   @id @default(uuid())
+  metro         String
+  date          DateTime
+  memberRevenue Float    @map("member_revenue") // monthly $ at time of install
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([metro])
+  @@index([date])
+  @@map("installs")
+}
+
+model Member {
+  id              String   @id @default(uuid())
+  metro           String
+  monthlyRevenue  Float    @map("monthly_revenue")
+  gridServices    Float    @map("grid_services")    // portion from ADER
+  electricity     Float                              // electricity margin
+  subscription    Float                              // $19 subscription
+  installDate     DateTime @map("install_date")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([metro])
+  @@map("members")
+}
+
+model PipelineSnapshot {
+  id                String   @id @default(uuid())
+  date              DateTime
+  metro             String
+  websiteVisit      Int      @default(0) @map("website_visit")
+  addressQual       Int      @default(0) @map("address_qual")
+  photoSubmission   Int      @default(0) @map("photo_submission")
+  engineeringReview Int      @default(0) @map("engineering_review")
+  planSelection     Int      @default(0) @map("plan_selection")
+  agreementSigned   Int      @default(0) @map("agreement_signed")
+  permitting        Int      @default(0) @map("permitting")
+  installation      Int      @default(0) @map("installation")
+  onboarded         Int      @default(0)
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([metro])
+  @@index([date])
+  @@map("pipeline_snapshots")
+}
